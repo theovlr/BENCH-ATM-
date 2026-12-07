@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATM Gaming — Dashboard Veille · 1 décembre – 7 décembre 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f1117;--surface:#1a1d29;--surface2:#252836;--surface3:#2e3347;--text:#e8eaf0;--muted:#9398a5;--border:#2e3347}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:inherit;text-decoration:none}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:#f59e0b;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-text{font-size:15px;font-weight:700}.logo-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.header-right{display:flex;align-items:center;gap:12px}
+.date-badge{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:11px;color:var(--muted)}
+.live-badge{background:#16a34a22;border:1px solid #16a34a55;color:#4ade80;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:600}
+.country-tabs{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.country-tabs::-webkit-scrollbar{display:none}
+.ctab{padding:13px 18px;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:.2s;user-select:none}
+.ctab:hover{color:var(--text)}.ctab.active{color:var(--text);font-weight:600;border-bottom-color:var(--c-accent)}
+.sub-tabs{padding:16px 24px 0;display:flex;gap:4px;flex-wrap:wrap}
+.stab{padding:7px 14px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:.2s;user-select:none}
+.stab:hover{color:var(--text)}.stab.active{background:var(--surface2);color:var(--text)}
+.content{padding:24px;max-width:1400px;margin:0 auto}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.kpi-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--c-accent,#3b82f6)}
+.kpi-value{font-size:26px;font-weight:800;color:var(--text);margin-bottom:3px}.kpi-label{font-size:11px;color:var(--muted);font-weight:500}
+.kpi-delta{margin-top:7px;font-size:11px;font-weight:600}.kpi-delta.up{color:#4ade80}.kpi-delta.neutral{color:var(--muted)}
+.charts-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:22px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px}
+.chart-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:14px}
+.chart-wrap{height:170px;position:relative}
+.brands-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-bottom:22px}
+.brand-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;gap:10px}
+.brand-name{font-size:13px;font-weight:600;margin-bottom:2px}.brand-meta{font-size:11px;color:var(--muted);margin-bottom:6px}
+.brand-tags{display:flex;gap:4px;flex-wrap:wrap}
+.tag{padding:2px 7px;border-radius:4px;font-size:10px;font-weight:600;background:var(--surface2)}
+.tag.live{background:#16a34a22;color:#4ade80}.tag.hot{background:#ef444422;color:#f87171}.tag.nouveau{background:#3b82f622;color:#60a5fa}
+.ads-controls{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+.filter-btn{padding:5px 11px;border-radius:6px;font-size:11px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:.2s}
+.filter-btn.active,.filter-btn:hover{background:var(--surface2);color:var(--text)}
+.ads-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.ad-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:.2s}
+.ad-card:hover{border-color:var(--c-accent);transform:translateY(-2px)}
+.ad-thumb{width:100%;height:150px;background:var(--surface2);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.ad-thumb img{width:100%;height:100%;object-fit:cover}
+.vplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#0006}
+.vplay-icon{width:38px;height:38px;background:#fff3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px}
+.ad-body{padding:11px}.ad-brand{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.ad-desc{font-size:12px;color:var(--text);line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:7px}
+.ad-footer{display:flex;align-items:center;gap:6px}
+.ad-fmt{padding:2px 6px;border-radius:3px;font-size:9px;font-weight:700;background:var(--surface2);color:var(--muted)}
+.ad-days{font-size:10px;color:var(--muted)}.ad-live{width:5px;height:5px;border-radius:50%;background:#4ade80;flex-shrink:0}
+.ad-link{font-size:10px;color:var(--c-accent,#3b82f6);margin-top:5px;display:block}
+.top-list{display:flex;flex-direction:column;gap:12px}
+.top-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;gap:12px}
+.top-rank{font-size:22px;font-weight:800;color:var(--c-accent);min-width:32px;text-align:center}
+.top-img{width:72px;height:54px;border-radius:8px;object-fit:cover;background:var(--surface2);flex-shrink:0}
+.top-body{flex:1}.top-brand{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:3px}
+.top-hook{font-size:13px;color:var(--text);line-height:1.4;margin-bottom:6px}
+.top-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.trends-list{display:flex;flex-direction:column;gap:12px}
+.trend-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;gap:14px}
+.trend-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--surface2);flex-shrink:0}
+.trend-title{font-size:14px;font-weight:600;margin-bottom:5px}.trend-desc{font-size:12px;color:var(--muted);line-height:1.55}
+.trend-evidence{margin-top:7px;font-size:11px;color:var(--c-accent,#3b82f6);font-style:italic}
+.ab-badge{background:#7c3aed22;border:1px solid #7c3aed55;color:#a78bfa;border-radius:5px;padding:1px 7px;font-size:10px;font-weight:700;margin-left:6px}
+.reco-box{background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--c-accent,#3b82f6);border-radius:0 12px 12px 0;padding:18px;margin-top:20px}
+.reco-title{font-size:13px;font-weight:700;margin-bottom:8px}.reco-content{font-size:12px;color:var(--muted);line-height:1.6}
+.section-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.section-head h2{font-size:15px;font-weight:700}
+.section-count{background:var(--surface2);border-radius:20px;padding:2px 10px;font-size:11px;color:var(--muted)}
+.insight-box{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--c-accent,#3b82f6);border-radius:0 10px 10px 0;padding:14px;margin-bottom:14px}
+.insight-box h3{font-size:12px;font-weight:600;margin-bottom:5px}.insight-box p{font-size:11px;color:var(--muted);line-height:1.55}
+.demo-banner{background:linear-gradient(135deg,#78350f,#92400e);border:1px solid #d97706;border-radius:12px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.demo-badge{background:#f59e0b;color:#0f1117;border-radius:5px;padding:3px 9px;font-size:10px;font-weight:800;letter-spacing:.5px;flex-shrink:0}
+.demo-text{font-size:12px;color:#fcd34d;line-height:1.5}
+.atm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.atm-kpi{background:var(--surface);border:1px solid var(--border);border-top:3px solid #f59e0b;border-radius:12px;padding:16px}
+.atm-kpi-val{font-size:24px;font-weight:800;color:#f59e0b}.atm-kpi-label{font-size:11px;color:var(--muted);margin-top:3px}
+.atm-kpi-note{font-size:10px;color:var(--muted);margin-top:5px;font-style:italic}
+.bullets{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.bullet{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5}
+@media(max-width:600px){.content{padding:14px}.ads-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🎲</div>
+    <div>
+      <div class="logo-text">ATM Gaming · Dashboard Veille</div>
+      <div class="logo-sub">Semaine du 1 décembre – 7 décembre 2026</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="date-badge">📅 lundi 7 décembre 2026</div>
+    <div class="live-badge">● LIVE</div>
+  </div>
+</div>
+
+<div class="country-tabs" id="countryTabs"><div class="ctab active" data-country="fr" onclick="switchCountry('fr')">🇫🇷 France <span style="opacity:.5;font-size:11px">18 pubs</span></div><div class="ctab " data-country="dach" onclick="switchCountry('dach')">🇩🇪 DACH <span style="opacity:.5;font-size:11px">12 pubs</span></div><div class="ctab " data-country="uk" onclick="switchCountry('uk')">🇬🇧 UK <span style="opacity:.5;font-size:11px">6 pubs</span></div><div class="ctab " data-country="us" onclick="switchCountry('us')">🇺🇸 US/EN <span style="opacity:.5;font-size:11px">12 pubs</span></div><div class="ctab " data-country="global" onclick="switchCountry('global')">🌍 Global <span style="opacity:.5;font-size:11px">36 pubs</span></div><div class="ctab " data-country="it" onclick="switchCountry('it')">🇮🇹 Italie <span style="opacity:.5;font-size:11px">12 pubs</span></div><div class="ctab " data-country="es" onclick="switchCountry('es')">🇪🇸 Espagne <span style="opacity:.5;font-size:11px">0 pubs</span></div><div class="ctab " data-country="nl" onclick="switchCountry('nl')">🇳🇱 Pays-Bas <span style="opacity:.5;font-size:11px">0 pubs</span></div><div class="ctab" data-country="atm" onclick="switchCountry('atm')">📊 Mes Perfs ATM <span style="opacity:.5;font-size:11px">40 pubs</span></div></div>
+
+<div class="sub-tabs" id="subTabs">
+  <button class="stab active" onclick="switchSubTab('resume')">📊 Résumé</button>
+  <button class="stab" onclick="switchSubTab('nouvelles')">🆕 Nouvelles Pubs</button>
+  <button class="stab" onclick="switchSubTab('top')">🏆 Top Pubs</button>
+  <button class="stab" onclick="switchSubTab('tendances')">📈 Tendances</button>
+  <button class="stab" onclick="switchSubTab('tests')">🧪 Tests Créatifs</button>
+</div>
+
+<div class="content" id="mainContent"></div>
+
+<script>
+const ANALYSIS = {"weekLabel":"1 décembre – 7 décembre 2026","totalAds":120,"activeBrands":19,"globalInsights":["🎄 100% des marques jeux actives cette semaine misent sur l'angle Noël / cadeau idéal — saturation du message festif à surveiller","📹 La vidéo domine avec ~60% des formats utilisés par les concurrents directs (Crack Games, Relatable, Lucky Egg, Hitster)","🏆 L'argument 'Prix / Award' est systématique : Grand Prix du Jouet, 4,8/5 étoiles — preuve sociale omniprésente dans les copies","⚡ Les hooks en mode urgence ou rapidité ('rapide', 'éclairs', 'frénétique') reviennent dans 40%+ des copies jeux de société","🌍 Crack Games est le concurrent le plus agressif multi-pays : FR, DACH, IT, US — 6 pubs actives avec copies localisées"],"countries":{"fr":{"adsCount":18,"liveCount":18,"brands":[{"name":"Gigamic","adsCount":6,"liveCount":6,"formats":"VIDEO×4, IMAGE×2","topAngle":"Humour complice Noël famille","tags":["live","hot"]},{"name":"Smash Party","adsCount":6,"liveCount":6,"formats":"IMAGE×4, VIDEO×2","topAngle":"Cadeau Noël réflexes familiaux","tags":["live","nouveau"]},{"name":"Momo","adsCount":6,"liveCount":6,"formats":"IMAGE×5, DCO×1","topAngle":"Ambiance fêtes lettres défi","tags":["live"]}],"topAds":[{"id":"b6gIawz3q2fZmZnYo2Z6","brand":"Gigamic","format":"VIDEO","days":0,"hook":"Vide ta main dans Cabanga ! Mais attention, si tu choisis mal la carte à poser, les autres vont te f...","angle":"Mécanique de jeu fun compétitif","img":"","url":"https://app.foreplay.co/discovery?ad=b6gIawz3q2fZmZnYo2Z6","live":true},{"id":"wrkNGkLPIlHhvGtrgp8W","brand":"Gigamic","format":"VIDEO","days":0,"hook":"Tout le monde joue pour soi, surtout contre toi... même à Noël 🎄 Ipso, le jeu de pose qui anime te...","angle":"Rivalité festive en famille","img":"","url":"https://app.foreplay.co/discovery?ad=wrkNGkLPIlHhvGtrgp8W","live":true},{"id":"Vzq5tRoGHir6VgSdvYvR","brand":"Smash Party","format":"IMAGE","days":0,"hook":"🎁 Le cadeau idéal pour Noël ! La magie de Noël s'invite chez toi avec Smash Party | Grizzy & Les L...","angle":"Cadeau parfait IP animée Noël","img":"","url":"https://app.foreplay.co/discovery?ad=Vzq5tRoGHir6VgSdvYvR","live":true},{"id":"b3y6AAOiw9TXK4lczzCn","brand":"Momo","format":"IMAGE","days":0,"hook":"MOMO ⚡ Le jeu de lettres qui va mettre l'ambiance pendant les fêtes de Noël ! 🎉 Des mots, des défis...","angle":"Ambiance fêtes lettres rapidité","img":"","url":"https://app.foreplay.co/discovery?ad=b3y6AAOiw9TXK4lczzCn","live":true}],"trends":[{"icon":"😂","title":"Humour et auto-dérision comme levier d'engagement","desc":"Gigamic mise sur des copies décalées et complices ('Je n'ai rien fait de mal. J'ai juste joué.', 'Ma mère ne veut plus faire que ça') plutôt que sur des arguments produits. Cette approche narrative génère une forte identification. 4 des 6 pubs Gigamic utilisent cet angle.","evidence":"Ads WlxFRT3AwSs1JFFaQiy4, wOvWFe3IQKkROfOxLBEV, ZjHoy7pUgSEi2rglq8px"},{"icon":"🎁","title":"Le cadeau Noël comme premier argument de vente","desc":"100% des marques actives en France intègrent l'angle cadeau/Noël dans leurs copies cette semaine. Smash Party décline 2 versions ('cadeau idéal' vs 'cadeau parfait') pour tester le wording. Momo utilise directement le registre festif dans son hook principal.","evidence":"Ads Vzq5tRoGHir6VgSdvYvR, PxUBxn70micegD3wf9ST, b3y6AAOiw9TXK4lczzCn"},{"icon":"🧠","title":"L'angle IP / licence animée pour légitimer le jeu famille","desc":"Smash Party exploite la licence Grizzy & Les Lemmings (Cartoon Network) comme garantie de qualité et de familiarité. 5 des 6 pubs citent explicitement la licence dans le hook. Stratégie efficace pour cibler les parents d'enfants 6-10 ans.","evidence":"Ads YptvtS88ncHpmtWrheCu, CjVeS1EkfbptsQGGgWNH, 5ZSOdTULCJvoD9dekWs8"}],"creativeTests":[{"title":"Smash Party — Test wording 'cadeau idéal' vs 'cadeau parfait'","hook":"Mesure quelle formulation de cadeau Noël convertit mieux en achat","count":2,"brand":"Smash Party"},{"title":"Gigamic — Test format vidéo vs image sur hook humour","hook":"Même angle complice décliné en vidéo (mécanique jeu) et image (témoignage client fictif)","count":2,"brand":"Gigamic"},{"title":"Suggestion A/B : Momo — Hook urgence ('avant Noël') vs hook bénéfice ('met l'ambiance')","hook":"Tester si l'urgence temporelle surpasse l'argument hédoniste pour convertir en période peak","count":2,"brand":"Momo"}],"recommendation":{"product":"Speedbac / Pili Pili","format":"VIDEO","hook":"« Je n'ai rien fait de mal. J'ai juste joué. » — Inspiré de Gigamic, créer une vidéo courte avec un personnage qui joue à Speedbac et 'gagne' de façon absurde au réveillon, angle auto-dérision familiale.","inspiration":"Gigamic","priority":"Haute"}},"dach":{"adsCount":12,"liveCount":12,"brands":[{"name":"WePlay","adsCount":6,"liveCount":6,"formats":"VIDEO×6","topAngle":"Party game hamarimado japonais","tags":["live","nouveau"]},{"name":"Crack Games","adsCount":6,"liveCount":6,"formats":"VIDEO×3, IMAGE×3","topAngle":"Cadeau Noël Petit Bac cartes","tags":["live","hot"]}],"topAds":[{"id":"qVKpQL8mmNAOMoZ8Ri3B","brand":"Crack Games","format":"VIDEO","days":0,"hook":"Cette année, tout le monde a son Crack List sous le sapin 🎁 Le Petit Bac en jeu de cartes : Expliqu...","angle":"Cadeau universel sous le sapin","img":"","url":"https://app.foreplay.co/discovery?ad=qVKpQL8mmNAOMoZ8Ri3B","live":true},{"id":"Ys5QNepihsOCMOMRBd0m","brand":"Crack Games","format":"VIDEO","days":0,"hook":"Le genre de jeu qui commence par 'allez, juste une petite partie'… et qui finit en débat familial 😂","angle":"Humour addiction et débat familial","img":"","url":"https://app.foreplay.co/discovery?ad=Ys5QNepihsOCMOMRBd0m","live":true},{"id":"yjnhyGdmEFHPqloXK34x","brand":"Crack Games","format":"IMAGE","days":0,"hook":"Scattergories meets UNO. 30 seconds to learn, all night replaying it. 🔥 Grab it on Amazon before i...","angle":"Référence jeux connus + urgence Amazon","img":"","url":"https://app.foreplay.co/discovery?ad=yjnhyGdmEFHPqloXK34x","live":true},{"id":"oRr9Hx2dBMBgPXLzyaA1","brand":"WePlay","format":"VIDEO","days":0,"hook":"ハマリ度抜群のパーティーゲーム","angle":"Party game addiction (marché JP/DACH)","img":"","url":"https://app.foreplay.co/discovery?ad=oRr9Hx2dBMBgPXLzyaA1","live":true}],"trends":[{"icon":"🎄","title":"Crack Games domine avec l'angle 'sous le sapin' ultra-direct","desc":"Crack Games utilise systématiquement la métaphore du cadeau sous le sapin dans ses hooks DACH. 3 pubs vidéo déclinent le même message avec des nuances (famille, duo, universalité). L'angle 'juste une petite partie' exploite l'addiction mécanique.","evidence":"Ads qVKpQL8mmNAOMoZ8Ri3B, Ys5QNepihsOCMOMRBd0m, UVHiFEb6jOnuw7qf8blb"},{"icon":"🇯🇵","title":"WePlay teste un hook japonais sur le marché DACH — signal de test créatif cross-cultural","desc":"WePlay diffuse 6 pubs vidéo identiques avec un hook en japonais ('ハマリ度抜群') sur le marché DACH, ce qui suggère soit un test d'audience, soit une erreur de ciblage géographique. Signal à surveiller pour comprendre leur stratégie d'expansion.","evidence":"Ads oRr9Hx2dBMBgPXLzyaA1, WxNHA39Cf17ZdVjFHhKI, US7J1TVulCczT9LOuuED, Qx3CR2Hu8gaMhj8hdVPG"},{"icon":"🛒","title":"Amazon comme canal de conversion explicite dans les copies DACH","desc":"Crack Games mentionne explicitement Amazon dans sa copy image ('Grab it on Amazon before it...'), signalant une stratégie marketplace-first. Tendance à surveiller pour le marché germanophone où Amazon.de est dominant.","evidence":"Ad yjnhyGdmEFHPqloXK34x"}],"creativeTests":[{"title":"Crack Games — Test vidéo 'débat familial' vs image 'référence UNO/Scattergories'","hook":"Mesure si l'humour situationnel ou la comparaison à des jeux connus convertit mieux en DACH","count":2,"brand":"Crack Games"},{"title":"WePlay — Test 6 variantes vidéo hook identique japonais","hook":"Test de créatifs vidéo multiples avec même hook pour optimiser la diffusion algorithmique","count":6,"brand":"WePlay"},{"title":"Suggestion A/B : Pili Pili DACH — Hook 'Weihnachtsgeschenk' (cadeau) vs hook mécanique de jeu","hook":"Tester si l'argument cadeau ou la démonstration gameplay convertit mieux sur le marché allemand","count":2,"brand":"Pili Pili"}],"recommendation":{"product":"QuickStop Family / Pili Pili","format":"VIDEO","hook":"« Das Spiel, das mit 'nur eine Runde' beginnt — und das ganze Weihnachtsfest dauert 😂 » — Adapter l'angle humour addiction de Crack Games pour QuickStop Family, avec scène de réveillon allemand.","inspiration":"Crack Games","priority":"Haute"}},"uk":{"adsCount":6,"liveCount":6,"brands":[{"name":"Big Potato Games","adsCount":6,"liveCount":6,"formats":"VIDEO×3, IMAGE×2, DPA×1","topAngle":"Avis 5 étoiles famille fun rapide","tags":["live","hot"]}],"topAds":[{"id":"pnIV2ufkBiAufyr77iJK","brand":"Big Potato Games","format":"VIDEO","days":0,"hook":"A fun head-to-head family category game that anyone can play! 🗣️🫳 'This game is a total hit in ou...","angle":"Preuve sociale famille accessibilité","img":"","url":"https://app.foreplay.co/discovery?ad=pnIV2ufkBiAufyr77iJK","live":true},{"id":"nwdSItbk4KsnMlV6uUkb","brand":"Big Potato Games","format":"VIDEO","days":0,"hook":"'Easy game everyone LOVES' ⭐⭐⭐⭐⭐ 'Fun for kids, teens and adults' ⭐⭐⭐⭐⭐ 'So much silly laughter'...","angle":"Mur d'étoiles 5 étoiles multi-générationnel","img":"","url":"https://app.foreplay.co/discovery?ad=nwdSItbk4KsnMlV6uUkb","live":true},{"id":"8UhxQZN5LXSEB4tTC9st","brand":"Big Potato Games","format":"IMAGE","days":0,"hook":"The funniest gift you can buy 🎁🤣 'Gets the everyone laughing' ⭐⭐⭐⭐⭐ 'Silly fun for the family and...","angle":"Cadeau le plus drôle preuve sociale","img":"","url":"https://app.foreplay.co/discovery?ad=8UhxQZN5LXSEB4tTC9st","live":true},{"id":"R8KDN2tGT2NSQ6Zw0PVv","brand":"Big Potato Games","format":"IMAGE","days":0,"hook":"You Can't Say Umm, the quick-fire party game where you describe words while following weirder and we...","angle":"Mécanique originale règles absurdes","img":"","url":"https://app.foreplay.co/discovery?ad=R8KDN2tGT2NSQ6Zw0PVv","live":true}],"trends":[{"icon":"⭐","title":"Big Potato Games — Stratégie 'mur de reviews 5 étoiles' en UK","desc":"Big Potato Games consacre une pub entière à empiler les avis 5 étoiles dans le hook ('Easy game everyone LOVES', 'Fun for kids, teens and adults', 'So much silly laughter'). Stratégie de preuve sociale maximale sans montrer le produit dans le premier plan.","evidence":"Ads nwdSItbk4KsnMlV6uUkb, 8UhxQZN5LXSEB4tTC9st"},{"icon":"🎁","title":"Le cadre 'gift' (cadeau) comme premier driver d'achat en UK","desc":"2 des 6 pubs Big Potato positionnent explicitement le jeu comme 'the funniest gift you can buy'. L'angle humour + cadeau est dominant sur ce marché en période de Noël, plus que l'argument pédagogique ou compétitif.","evidence":"Ads 8UhxQZN5LXSEB4tTC9st, pnIV2ufkBiAufyr77iJK"},{"icon":"🗣️","title":"Format vidéo avec témoignage client intégré dans le hook","desc":"Big Potato Games ouvre ses vidéos avec des citations clients directement dans la première seconde. Technique de preuve sociale immédiate qui réduit le scepticisme. 3 vidéos sur 3 utilisent cette structure.","evidence":"Ads pnIV2ufkBiAufyr77iJK, nwdSItbk4KsnMlV6uUkb, YPCKuJ0GjuXwCN8wNpg0"}],"creativeTests":[{"title":"Big Potato Games — Test 'head-to-head' (angle jeu) vs 'funniest gift' (angle cadeau)","hook":"Mesure si l'angle gameplay ou l'angle cadeau convertit mieux en UK période Noël","count":2,"brand":"Big Potato Games"},{"title":"Big Potato Games — Test vidéo vs image sur même hook 'mur de reviews'","hook":"Même message de preuve sociale décliné en format vidéo et image statique","count":2,"brand":"Big Potato Games"},{"title":"Suggestion A/B : Pili Pili UK — Hook 'secret santa' vs hook 'family Christmas game'","hook":"Tester si l'angle secret santa (JoEThbzHVa9b32aoJXrY) surpasse le hook famille générique en UK","count":2,"brand":"Pili Pili"}],"recommendation":{"product":"Pili Pili","format":"VIDEO","hook":"« 'Best secret santa gift ever!' ⭐⭐⭐⭐⭐ — Gran getting WHAT for Christmas?? » — Exploiter l'angle secret santa déjà testé par Pili Pili (ad JoEThbzHVa9b32aoJXrY) avec un mur de reviews 5 étoiles en ouverture, inspiré de Big Potato Games.","inspiration":"Big Potato Games","priority":"Haute"}},"us":{"adsCount":12,"liveCount":12,"brands":[{"name":"Hitster","adsCount":6,"liveCount":6,"formats":"VIDEO×5, IMAGE×1","topAngle":"Game night familial Noël musique","tags":["live","hot"]},{"name":"Relatable","adsCount":6,"liveCount":6,"formats":"VIDEO×6","topAngle":"Urgence Amazon livraison party game","tags":["live"]}],"topAds":[{"id":"S07CiVY6OKEenjX1wNzB","brand":"Hitster","format":"VIDEO","days":0,"hook":"Holiday family game night just got a whole lot more fun with HITSTER! 🎄🎶🎤 We brought out HITSTER...","angle":"Game night familial Noël musique live","img":"","url":"https://app.foreplay.co/discovery?ad=S07CiVY6OKEenjX1wNzB","live":true},{"id":"BLHySnGtFikyear0hw1C","brand":"Hitster","format":"VIDEO","days":0,"hook":"HITSTER MUSIC BINGO had the whole family playing 🎶✍🏻 Link in Bio. Our family played the NEW party...","angle":"UGC famille nouveau produit music bingo","img":"","url":"https://app.foreplay.co/discovery?ad=BLHySnGtFikyear0hw1C","live":true},{"id":"nFDKWRSbyax1BFURzHyI","brand":"Relatable","format":"VIDEO","days":0,"hook":"Need a party game by Saturday? Buzzed ships fast with Prime. Draw a card, read it out loud, and watc...","angle":"Urgence livraison Prime party game weekend","img":"","url":"https://app.foreplay.co/discovery?ad=nFDKWRSbyax1BFURzHyI","live":true},{"id":"OEUlVRJortq8BGo4oD8e","brand":"Relatable","format":"VIDEO","days":0,"hook":"Your Target run just got more fun. Toss Buzzed in the cart and turn any night in into the party ever...","angle":"Achat impulsif retail Target soirée","img":"","url":"https://app.foreplay.co/discovery?ad=OEUlVRJortq8BGo4oD8e","live":true}],"trends":[{"icon":"⚡","title":"L'urgence de livraison Amazon Prime comme levier de conversion US","desc":"Relatable intègre directement Amazon Prime et Target dans ses hooks pour déclencher l'achat immédiat ('Need a party game by Saturday? Buzzed ships fast with Prime'). Stratégie retail-first unique au marché US, très efficace en période Noël.","evidence":"Ads nFDKWRSbyax1BFURzHyI, OEUlVRJortq8BGo4oD8e"},{"icon":"🎵","title":"Le jeu musical / bingo comme nouveau format party game dominant","desc":"Hitster domine le segment avec 5 vidéos centrées sur le music game night familial. Le concept Music Bingo est mis en avant comme nouveau produit. 4 des 5 vidéos Hitster partagent le même hook 'Holiday family game night just got more fun'.","evidence":"Ads S07CiVY6OKEenjX1wNzB, CfqfaaTduAmNUoKI8JIK, BLHySnGtFikyear0hw1C, ubRethHVev5FLyKvwV8V"},{"icon":"📱","title":"Multi-produits Relatable : portefeuille de jeux adultes décliné en vidéos distinctes","desc":"Relatable promeut 4 jeux différents (Buzzed, Flippin' Chicken Nuggets, Let's Get Deep, Who Dis?) avec des vidéos spécifiques par produit. Stratégie de catalogue qui teste la résonance de chaque jeu indépendamment.","evidence":"Ads nFDKWRSbyax1BFURzHyI, PBX7RSb6lYljHUnkiC3y, 5w2jDXJqcmIbqdSGX7gz, bma8ebW753jjKDxlkqtN"}],"creativeTests":[{"title":"Hitster — Test 4 variantes vidéo même hook 'Holiday family game night'","hook":"Optimisation créative algorithmique : même message, 4 montages vidéo différents pour trouver la version avec meilleur CTR","count":4,"brand":"Hitster"},{"title":"Relatable — Test angle urgence Amazon vs angle retail Target","hook":"Mesure quel canal de distribution (Amazon Prime vs Target) résonne mieux comme argument d'achat impulsif","count":2,"brand":"Relatable"},{"title":"Suggestion A/B : Play Hit US — Hook 'music game night' vs hook '90s/2000s nostalgia'","hook":"Tester si l'angle game night générique ou la nostalgie musicale générationnelle convertit mieux le public US","count":2,"brand":"Play Hit"}],"recommendation":{"product":"Play Hit","format":"VIDEO","hook":"« Holiday game night just got a whole lot more musical 🎵 — Play Hit: scan, sing, and test your 90s/2000s knowledge. Ships fast with Prime 🚀 » — Fusionner l'angle musical de Hitster avec l'urgence Amazon de Relatable.","inspiration":"Hitster + Relatable","priority":"Haute"}},"global":{"adsCount":36,"liveCount":36,"brands":[{"name":"Smash Party","adsCount":6,"liveCount":6,"formats":"IMAGE×4, VIDEO×2","topAngle":"IP animée cadeau Noël famille","tags":["live","nouveau"]},{"name":"Momo","adsCount":6,"liveCount":6,"formats":"IMAGE×5, DCO×1","topAngle":"Jeu lettres ambiance fêtes","tags":["live"]},{"name":"SERVD","adsCount":6,"liveCount":6,"formats":"IMAGE×3, CAROUSEL×3","topAngle":"Date night couple cartes activités","tags":["live"]},{"name":"Relatable","adsCount":6,"liveCount":6,"formats":"VIDEO×6","topAngle":"Party game adulte Amazon urgence","tags":["live","hot"]},{"name":"Lucky Egg","adsCount":6,"liveCount":6,"formats":"VIDEO×6","topAngle":"Jeux famille Noël nouveautés","tags":["live"]},{"name":"Exploding Kittens","adsCount":6,"liveCount":6,"formats":"VIDEO×4, IMAGE×2","topAngle":"Humour absurde Amazon famille","tags":["live","hot"]}],"topAds":[{"id":"HsI8xfNzaXNmDrgSdrsp","brand":"Exploding Kittens","format":"VIDEO","days":0,"hook":"Whether your good at art or not, this game is for you! I Suck at Drawing is a hilarious party game w...","angle":"Accessibilité humour auto-dérision dessin","img":"","url":"https://app.foreplay.co/discovery?ad=HsI8xfNzaXNmDrgSdrsp","live":true},{"id":"5n9eGXcjkLnfpv3Pt5Kx","brand":"Exploding Kittens","format":"VIDEO","days":0,"hook":"Real therapy is expensive. Just get 'Horrible Therapist' on Amazon.","angle":"Humour absurde alternative bon marché","img":"","url":"https://app.foreplay.co/discovery?ad=5n9eGXcjkLnfpv3Pt5Kx","live":true},{"id":"zYuzgzQnb8T1E3NsmF1b","brand":"Lucky Egg","format":"VIDEO","days":0,"hook":"Got family and friends coming together this Christmas? Make sure Snort Funny is on the agenda! 🎄","angle":"Réunion famille Noël jeu hilarant agenda","img":"","url":"https://app.foreplay.co/discovery?ad=zYuzgzQnb8T1E3NsmF1b","live":true},{"id":"DQDN95VyjI4029CoP20k","brand":"Lucky Egg","format":"VIDEO","days":0,"hook":"Bored of playing the same old board games? It's time to turn up the volume! 🎤 Grab The Mic brings...","angle":"Anti-ennui nouveauté volume party","img":"","url":"https://app.foreplay.co/discovery?ad=DQDN95VyjI4029CoP20k","live":true}],"trends":[{"icon":"😂","title":"L'humour absurde comme différenciateur créatif chez Exploding Kittens","desc":"Exploding Kittens maîtrise l'humour inattendu : 'Real therapy is expensive. Just get Horrible Therapist on Amazon.' ou 'Grandma didn't come this far to lose to someone whose diapers she changed.' Ces hooks court-circuitent le scroll avec l'effet de surprise.","evidence":"Ads 5n9eGXcjkLnfpv3Pt5Kx, N3Sgv1afZMdEc0FmA5V6, 6AMUbdQQSaLFV4myxJk5"},{"icon":"🎄","title":"Lucky Egg capitalise sur l'angle 'réunion de famille Noël' avec 3 jeux distincts","desc":"Lucky Egg pousse 3 jeux différents (The Mic, Snort Funny, Misheard Music) avec des vidéos centrées sur la réunion familiale de Noël. Stratégie catalogue cohérente avec un message chapeau : 'bored of the same old board games'.","evidence":"Ads DQDN95VyjI4029CoP20k, zYuzgzQnb8T1E3NsmF1b, JpioZYYCTgyeHUqUoRcX"},{"icon":"💑","title":"SERVD cible le segment couple avec l'angle 'date night' — créneau non saturé","desc":"SERVD est le seul acteur à cibler explicitement les couples avec des activités de soirée ('Out of date night ideas? Draw a card'). Niche peu concurrencée dans les jeux de société, avec un angle estival ('summer nights') potentiellement décalé vs la saison Noël.","evidence":"Ads Ol9qOkIMVB7fBPcqfLvz, 82ku9J7L3USosPsmjKac, IBxM8tw7wDUaZ9NiCgI9"}],"creativeTests":[{"title":"Lucky Egg — Test 3 variantes vidéo hook 'Snort Funny' pour Noël","hook":"3 vidéos quasi-identiques sur le même jeu testent thumbnail ou montage pour maximiser CTR","count":3,"brand":"Lucky Egg"},{"title":"Exploding Kittens — Test humour absurde vs humour relatabilité famille","hook":"Mesure si l'humour inattendu (thérapie, grand-mère) ou l'humour inclusion famille convertit mieux à l'international","count":2,"brand":"Exploding Kittens"},{"title":"Suggestion A/B : Speedbac Global — Hook absurde 'The last Petit Bac you'll ever need' vs hook social proof '4,8/5'","hook":"Tester l'humour absurde à l'anglaise contre la preuve sociale chiffrée pour les marchés anglophones","count":2,"brand":"Speedbac"}],"recommendation":{"product":"Speedbac / Smash It","format":"VIDEO","hook":"« Bored of the same old board games? ⚡ Speedbac is the word game that starts arguments — and you'll love every second of it. » — Adapter le hook 'anti-ennui' de Lucky Egg avec l'énergie compétitive de Speedbac.","inspiration":"Lucky Egg + Exploding Kittens","priority":"Haute"}},"it":{"adsCount":12,"liveCount":12,"brands":[{"name":"Ghenos Games","adsCount":6,"liveCount":6,"formats":"VIDEO×4, IMAGE×1, CAROUSEL×1","topAngle":"Annonces nouveautés One Piece Skyjo","tags":["live","nouveau"]},{"name":"Clementoni","adsCount":6,"liveCount":6,"formats":"VIDEO×5, CAROUSEL×1","topAngle":"Jouets enfants Noël émotions Disney","tags":["live"]},{"name":"YasGames","adsCount":6,"liveCount":6,"formats":"VIDEO×5, CAROUSEL×1","topAngle":"Humour défi physique UGC créateur","tags":["live","hot"]}],"topAds":[{"id":"NivKgg8d3z7vTMv0wxbr","brand":"YasGames","format":"VIDEO","days":0,"hook":"'Se fa male, io ci provo'. Ma siamo sicuri che stiamo parlando di un gioco? 😂 In questa puntata di...","angle":"Humour défi physique autodérision","img":"","url":"https://app.foreplay.co/discovery?ad=NivKgg8d3z7vTMv0wxbr","live":true},{"id":"QxO2MsoGn1wPCMGAc7tx","brand":"Ghenos Games","format":"VIDEO","days":0,"hook":"Traditori a bordo!: One Piece è un gioco di carte a ruoli nascosti in cui potresti essere un Membro...","angle":"Licence IP One Piece rôles cachés","img":"","url":"https://app.foreplay.co/discovery?ad=QxO2MsoGn1wPCMGAc7tx","live":true},{"id":"7c9o4YXkffDF5T6paDvx","brand":"Ghenos Games","format":"VIDEO","days":0,"hook":"Skyjo 🌈 #partygame #gdt #gioco #giochi #giochidatavolo","angle":"Viralité hashtag communauté jeu","img":"","url":"https://app.foreplay.co/discovery?ad=7c9o4YXkffDF5T6paDvx","live":true},{"id":"h3Dgi6fbKlYnqoLRKLyz","brand":"YasGames","format":"VIDEO","days":0,"hook":"Una foto vale più di mille parole. Ma a volte ne basta una per mandare tutti in confusione. 📸","angle":"Mystère photo confusion groupe","img":"","url":"https://app.foreplay.co/discovery?ad=h3Dgi6fbKlYnqoLRKLyz","live":true}],"trends":[{"icon":"😂","title":"YasGames : le format UGC créateur décalé domine en Italie","desc":"YasGames utilise un format vidéo type talk-show / podcast avec un créateur présentant les jeux de façon humoristique et autodérisoire. Hook 'Se fa male, io ci provo' (Si ça fait mal, j'essaie quand même). Format natif très engageant, testé en 2 variantes identiques.","evidence":"Ads NivKgg8d3z7vTMv0wxbr, GNtK0IVRrBlTPaIH8ZBb"},{"icon":"🏴‍☠️","title":"Ghenos Games capitalise sur les licences IP fortes (One Piece, Skyjo)","desc":"Ghenos Games mise sur des licences reconnues pour légitimer ses jeux de société. One Piece ciblant la communauté manga/anime, Skyjo déjà viral. 2 des 4 vidéos exploitent ce levier de reconnaissance culturelle.","evidence":"Ads QxO2MsoGn1wPCMGAc7tx, 7c9o4YXkffDF5T6paDvx, CG8Z0WP0zAWPsyKkgmjB"},{"icon":"🧒","title":"Clementoni cible les parents avec l'angle éducatif / émotionnel enfant","desc":"Clementoni ne parle jamais du jeu mais des bénéfices pour l'enfant (émotions, créativité, storytelling Disney). Positionnement 'jouet éducatif' qui se distingue du pur 'party game'. Angle parental très différent des autres acteurs.","evidence":"Ads sNQlZfvD9DnJhnw7xNRn, o9uUCcDEgjPUeS8REbHc, e9nYdF5q9UDSDpbSjbd8"}],"creativeTests":[{"title":"YasGames — Test 2 variantes vidéo même hook créateur 'Se fa male'","hook":"Test de montage ou thumbnail sur le même contenu créateur pour optimiser l'engagement","count":2,"brand":"YasGames"},{"title":"Ghenos Games — Test licence IP connue (One Piece) vs nouveauté (Flower Fields)","hook":"Mesure si une licence IP reconnue ou un nouveau jeu original convertit mieux en Italie","count":2,"brand":"Ghenos Games"},{"title":"Suggestion A/B : Smash It Italie — Hook défi physique vs hook groupe famille","hook":"Tester si l'angle challenge physique (inspiré YasGames) ou l'angle réunion familiale est plus efficace","count":2,"brand":"Smash It"}],"recommendation":{"product":"Smash It / JUMO","format":"VIDEO","hook":"« Se fa male, ci provo comunque 😂 — Smash It: il gioco dove la velocità dei tuoi riflessi decide tutto. Chi osi andare per primo? » — Adapter le format UGC créateur décalé de YasGames avec l'angle défi physique de Smash It.","inspiration":"YasGames","priority":"Haute"}},"es":{"adsCount":0,"liveCount":0,"brands":[],"topAds":[],"trends":[],"creativeTests":[{"title":"Suggestion A/B : Speedbac Espagne — Hook compétition famille vs hook cadeau Noël","hook":"Tester l'angle compétitif ('¿Quién es el más rápido?') vs l'angle cadeau ('El mejor regalo de Navidad') sur le marché espagnol non encore couvert par les concurrents","count":2,"brand":"Speedbac"},{"title":"Suggestion A/B : Pili Pili Espagne — Format image statique vs vidéo gameplay","hook":"Premier test créatif sur un marché vierge pour identifier le format le plus performant","count":2,"brand":"Pili Pili"}],"recommendation":{"product":"Pili Pili / Speedbac","format":"IMAGE","hook":"« 🌶️ Pili Pili — El juego de cartas familiar del año. Premio al Mejor Juguete 2025 🏆 ¿Quién cede primero? » — Opportunité de premier entrant sur le marché espagnol, aucun concurrent jeux de société identifié cette semaine.","inspiration":"Crack Games (stratégie multi-pays)","priority":"Moyenne"}},"nl":{"adsCount":0,"liveCount":0,"brands":[],"topAds":[],"trends":[],"creativeTests":[{"title":"Suggestion A/B : QuickStop Family Pays-Bas — Hook néerlandais 'cadeautje' vs hook anglais","hook":"Tester si un hook localisé en néerlandais surpasse un hook anglais sur ce marché bilingue","count":2,"brand":"QuickStop"},{"title":"Suggestion A/B : Mouton Mouton NL — Format vidéo gameplay vs image award","hook":"Tester si la démonstration du jeu ou la mise en avant du Grand Prix du Jouet 2025 convertit mieux","count":2,"brand":"Mouton Mouton"}],"recommendation":{"product":"Mouton Mouton","format":"VIDEO","hook":"« 🐑 Mouton Mouton — Het teamspel van het jaar! Winnaar Speelgoed Prijs 2025 🏆 — Wie wint er van oma? » — Marché néerlandais sans concurrent identifié cette semaine, opportunité de premier entrant avec angle award.","inspiration":"Big Potato Games (stratégie reviews)","priority":"Moyenne"}}},"atm":{"totalAds":40,"liveAds":40,"brands":[{"name":"QuickStop","adsCount":10,"liveCount":10,"market":"🇫🇷 France + 🇩🇪 DACH","formats":"VIDEO×3, IMAGE×5, DCO×2","topAngle":"Cadeau Noël anti-dispute famille","tags":["live"]},{"name":"Mouton Mouton","adsCount":10,"liveCount":10,"market":"🇫🇷 France","formats":"IMAGE×6, DCO×4","topAngle":"Jeu équipe Grand Prix 4,8/5","tags":["live"]},{"name":"Play Hit","adsCount":10,"liveCount":10,"market":"🇫🇷 France + 🇧🇪 Belgique + 🇩🇪 DACH","formats":"IMAGE×6, VIDEO×2, DCO×2","topAngle":"Jeu musical 90s fêtes Noël","tags":["live"]},{"name":"Pili Pili","adsCount":10,"liveCount":10,"market":"🇫🇷 France + 🇬🇧 UK + 🇩🇪 DACH","formats":"IMAGE×6, VIDEO×2, DCO×1, autre×1","topAngle":"Nouveau jeu cartes famille award 2025","tags":["live","hot"]}],"topAds":[{"id":"TU1hgLNhiVX64T57saGt","brand":"Pili Pili","format":"VIDEO","days":0,"hook":"Nouveau Pili Pili, le jeu de cartes familial qui fait déjà fureur ! Grand Prix du Jouet 2025 — Les jo...","img":"","url":"https://app.foreplay.co/discovery?ad=TU1hgLNhiVX64T57saGt","live":true},{"id":"rQdXRZoERpsOmrIkNCxH","brand":"QuickStop","format":"VIDEO","days":0,"hook":"Cette année, pour Noël, j'ai prévu mon arme secrète anti-dispute 🎄 Speedbac : un jeu de lettres et...","img":"","url":"https://app.foreplay.co/discovery?ad=rQdXRZoERpsOmrIkNCxH","live":true},{"id":"MFmsRRFZJcCLJHTrEO8w","brand":"Play Hit","format":"VIDEO","days":0,"hook":"Tu as le titre du son ? 🤔 #jeudesociété #playhitjeu #famille #amis","img":"","url":"https://app.foreplay.co/discovery?ad=MFmsRRFZJcCLJHTrEO8w","live":true},{"id":"JoEThbzHVa9b32aoJXrY","brand":"Pili Pili","format":"VIDEO","days":0,"hook":"Gran getting WHAT for Christmas?? Best secret santa, white elephant, or stocking filler present for...","img":"","url":"https://app.foreplay.co/discovery?ad=JoEThbzHVa9b32aoJXrY","live":true}],"insights":[{"icon":"📊","title":"ATM Gaming : forte activité pub avec 40 pubs actives sur 4 marques","desc":"Pili Pili et QuickStop sont les marques les plus actives cette semaine avec respectivement 10 pubs chacune. La production créative est soutenue mais les formats sont dominés par l'image statique (60%+ des pubs), alors que les concurrents misent davantage sur la vidéo.","evidence":"Pili Pili: 10 ads (voNXQBMyukImzK4BgAX7, TU1hgLNhiVX64T57saGt...), QuickStop: 10 ads (rQdXRZoERpsOmrIkNCxH...)"},{"icon":"🏆","title":"Le Grand Prix du Jouet 2025 est sur-utilisé — risque de banalisation","desc":"Pili Pili, Mouton Mouton et les pubs 'Bons Plans Jeux' (revendeur) mentionnent toutes le Grand Prix du Jouet dans leurs hooks. Si l'argument est fort, sa répétition systématique peut éroder son impact. À varier avec d'autres preuves sociales (nombre de ventes, notes clients, mentions presse).","evidence":"Ads TU1hgLNhiVX64T57saGt, nEK5OCZOdlivxX0qkBLu, tmDk3wWPP1sk0Vfxrgpi, arKHq84BlJzpEOmtDPSn"},{"icon":"🌍","title":"Pili Pili est la marque ATM la plus internationalisée cette semaine","desc":"Pili Pili diffuse des pubs en français, anglais et allemand — ciblant la France, le Royaume-Uni et le DACH. L'ad 'Gran getting WHAT for Christmas??' (JoEThbzHVa9b32aoJXrY) adopte un angle UGC UK très différent du ton FR. Bonne diversification créative à renforcer.","evidence":"Ads JoEThbzHVa9b32aoJXrY (UK/EN), om9kzjISHTDzJlUOZ4BP (DE), tmDk3wWPP1sk0Vfxrgpi (FR)"},{"icon":"⚡","title":"Play Hit sous-exploite le format vidéo vs ses concurrents musicaux","desc":"Play Hit ne compte que 2 pubs vidéo sur 10 alors que son concurrent direct Hitster (US) est 100% vidéo et domine avec l'angle 'music game night'. Play Hit a une opportunité claire d'augmenter sa production vidéo avec des formats 'blind test live' ou 'karaoké familial'.","evidence":"Play Hit: MFmsRRFZJcCLJHTrEO8w, J0ze9Um8oUsanmueuarK vs Hitster: S07CiVY6OKEenjX1wNzB, BLHySnGtFikyear0hw1C..."},{"icon":"🤝","title":"Bons Plans Jeux promeut Speedbac et Pili Pili — canal revendeur actif à surveiller","desc":"Le compte 'Bons Plans Jeux' diffuse 6 pubs promouvant Speedbac et Pili Pili avec les mêmes arguments qu'ATM Gaming. Opportunité de co-marketing, mais risque de cannibalisation ou de message incohérent si les copies divergent de la ligne éditoriale ATM.","evidence":"Ads mp4WDfg9wBbzIJBUHV3t, arKHq84BlJzpEOmtDPSn, U1Tr0vEVGeI6vOSCYbkZ (Bons Plans Jeux)"}]}};
+const C_META = {
+  global:{flag:'🌍',name:'Global',accent:'#8b5cf6'},
+  fr:{flag:'🇫🇷',name:'France',accent:'#3b82f6'},
+  dach:{flag:'🇩🇪',name:'DACH',accent:'#ef4444'},
+  uk:{flag:'🇬🇧',name:'UK',accent:'#f97316'},
+  us:{flag:'🇺🇸',name:'US/EN',accent:'#10b981'},
+  atm:{flag:'📊',name:'ATM Gaming',accent:'#f59e0b'}
+};
+const MEDALS = ['🥇','🥈','🥉','4️⃣','5️⃣','6️⃣'];
+
+let currentCountry = 'global';
+let currentSubTab = 'resume';
+let adFilterBrand = 'all';
+const charts = {};
+
+function destroyCharts() {
+  Object.values(charts).forEach(c => c && c.destroy());
+  Object.keys(charts).forEach(k => delete charts[k]);
+}
+
+function getAccent() { return C_META[currentCountry]?.accent || '#3b82f6'; }
+
+function switchCountry(c) {
+  currentCountry = c;
+  currentSubTab = 'resume';
+  adFilterBrand = 'all';
+  document.querySelectorAll('.ctab').forEach(t => t.classList.toggle('active', t.dataset.country === c));
+  const accent = getAccent();
+  document.querySelectorAll('.ctab.active').forEach(t => t.style.setProperty('--c-accent', accent));
+  document.getElementById('mainContent').style.setProperty('--c-accent', accent);
+  const st = document.getElementById('subTabs');
+  st.style.display = c === 'atm' ? 'none' : 'flex';
+  document.querySelectorAll('.stab').forEach((t, i) => t.classList.toggle('active', i === 0));
+  destroyCharts();
+  if (c === 'atm') renderATM();
+  else render();
+}
+
+function switchSubTab(tab) {
+  currentSubTab = tab;
+  const order = ['resume','nouvelles','top','tendances','tests'];
+  document.querySelectorAll('.stab').forEach((t, i) => t.classList.toggle('active', order[i] === tab));
+  destroyCharts();
+  render();
+}
+
+function render() {
+  const D = ANALYSIS.countries[currentCountry];
+  if (!D) return;
+  const mc = document.getElementById('mainContent');
+  mc.style.setProperty('--c-accent', getAccent());
+  switch(currentSubTab) {
+    case 'resume':    mc.innerHTML = renderResume(D); initCharts(D); break;
+    case 'nouvelles': mc.innerHTML = renderNouvelles(D); break;
+    case 'top':       mc.innerHTML = renderTop(D); break;
+    case 'tendances': mc.innerHTML = renderTendances(D); break;
+    case 'tests':     mc.innerHTML = renderTests(D); break;
+  }
+}
+
+// ── RÉSUMÉ ──────────────────────────────────────────────────────────
+function renderResume(D) {
+  const accent = getAccent();
+  const cm = C_META[currentCountry];
+  const kpis = [
+    { val: D.adsCount||0, label: 'Pubs détectées', delta: (D.brands||[]).length+' marques', dir:'neutral' },
+    { val: D.liveCount||0, label: 'Pubs live', delta: Math.round(((D.liveCount||0)/(D.adsCount||1))*100)+'% taux live', dir:'up' },
+    { val: (D.topAds||[]).filter(a=>a.live).length, label: 'Top ads actives', delta: 'dernière semaine', dir:'neutral' },
+    { val: (D.creativeTests||[]).length, label: 'Tests A/B détectés', delta: 'minimum 3 requis', dir:'neutral' },
+  ];
+  const kpiHtml = kpis.map(k => `<div class="kpi-card"><div class="kpi-value">${k.val}</div><div class="kpi-label">${k.label}</div><div class="kpi-delta ${k.dir}">${k.dir==='up'?'↑':'·'} ${k.delta}</div></div>`).join('');
+  const brandsHtml = (D.brands||[]).slice(0,6).map(b => `
+    <div class="brand-card">
+      <div class="brand-info" style="flex:1">
+        <div class="brand-name">${b.name}</div>
+        <div class="brand-meta">${b.adsCount||0} pubs · ${b.liveCount||0} live · ${b.formats||''}</div>
+        <div class="brand-meta" style="margin-top:2px">${b.topAngle||''}</div>
+        <div class="brand-tags">${(b.tags||[]).map(t=>`<span class="tag ${t}">${t==='live'?'● Live':t==='hot'?'🔥 Hot':'✨ Nouveau'}</span>`).join('')}</div>
+      </div>
+    </div>`).join('');
+
+  return `
+    <div class="section-head"><h2>${cm.flag} Résumé — ${ANALYSIS.weekLabel}</h2></div>
+    <div class="kpi-grid">${kpiHtml}</div>
+    <div class="charts-grid">
+      <div class="chart-card"><div class="chart-title">Formats</div><div class="chart-wrap"><canvas id="cFormats"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">Activité par marque</div><div class="chart-wrap"><canvas id="cBrands"></canvas></div></div>
+    </div>
+    <div class="section-head"><h2>Marques surveillées</h2><span class="section-count">${(D.brands||[]).length}</span></div>
+    <div class="brands-grid">${brandsHtml}</div>`;
+}
+
+function initCharts(D) {
+  const accent = getAccent();
+  const gray = 'rgba(255,255,255,0.1)';
+  const ads = D.topAds || [];
+  const fmts = {}, brands = {};
+  ads.forEach(ad => {
+    fmts[ad.format] = (fmts[ad.format]||0)+1;
+    brands[ad.brand] = (brands[ad.brand]||0)+1;
+  });
+  const pal = [accent,'#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4'];
+  const fc = document.getElementById('cFormats');
+  if (fc) {
+    charts.formats = new Chart(fc, {
+      type:'doughnut',
+      data:{labels:Object.keys(fmts),datasets:[{data:Object.values(fmts),backgroundColor:pal,borderWidth:0}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{color:'#9398a5',font:{size:10}}}}}
+    });
+  }
+  const bc = document.getElementById('cBrands');
+  if (bc) {
+    const bArr = Object.entries(brands).sort((a,b)=>b[1]-a[1]);
+    charts.brands = new Chart(bc, {
+      type:'bar',
+      data:{labels:bArr.map(e=>e[0].split(' ')[0]),datasets:[{data:bArr.map(e=>e[1]),backgroundColor:accent+'aa',borderRadius:4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#9398a5',font:{size:9}},grid:{color:gray}},y:{ticks:{color:'#9398a5',font:{size:9}},grid:{color:gray}}}}
+    });
+  }
+}
+
+// ── NOUVELLES PUBS ───────────────────────────────────────────────────
+function renderNouvelles(D) {
+  const ads = D.topAds || [];
+  const brands = [...new Set(ads.map(a=>a.brand))];
+  const filterHtml = `<span style="font-size:11px;color:var(--muted)">Marque:</span>
+    <button class="filter-btn active" onclick="setAdFilter('all',this)">Toutes</button>
+    ${brands.map(b=>`<button class="filter-btn" onclick="setAdFilter('${b.replace(/'/g,'').replace(/[^\w]/g,'_')}',this)" data-brand="${b}">${b.split(' ')[0]}</button>`).join('')}`;
+  const adsHtml = ads.map(ad => adCard(ad)).join('');
+  return `
+    <div class="section-head"><h2>Pubs de la semaine</h2><span class="section-count">${ads.length} ads</span></div>
+    <div class="ads-controls">${filterHtml}</div>
+    <div class="ads-grid" id="adsGrid">${adsHtml}</div>`;
+}
+
+window.setAdFilter = function(f, el) {
+  adFilterBrand = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const D = ANALYSIS.countries[currentCountry];
+  const ads = (D?.topAds||[]).filter(ad => f==='all' || ad.brand.replace(/'/g,'').replace(/[^\w]/g,'_')===f || ad.brand.split(' ')[0]===f);
+  document.getElementById('adsGrid').innerHTML = ads.map(ad=>adCard(ad)).join('');
+};
+
+// ── TOP PUBS ─────────────────────────────────────────────────────────
+function renderTop(D) {
+  const ads = [...(D.topAds||[])].sort((a,b)=>b.days-a.days);
+  const html = ads.map((ad,i) => `
+    <div class="top-item">
+      <div class="top-rank">${MEDALS[i]||'#'+(i+1)}</div>
+      ${ad.img?`<img class="top-img" src="${ad.img}" onerror="this.style.display='none'" alt="">`:'<div class="top-img" style="display:flex;align-items:center;justify-content:center;font-size:22px">🎯</div>'}
+      <div class="top-body">
+        <div class="top-brand">${ad.brand} · ${ad.format} · ${ad.live?'<span style="color:#4ade80">● Live</span>':'Terminée'}</div>
+        <div class="top-hook">${(ad.hook||'').replace(/\n/g,' ').substring(0,150)}</div>
+        <div class="top-meta">
+          <span class="ad-fmt">${ad.format}</span>
+          <span class="ad-days">⏱ ${ad.days}j</span>
+          <a href="${ad.url}" target="_blank" style="font-size:11px;color:var(--c-accent)">Voir sur Foreplay →</a>
+        </div>
+      </div>
+    </div>`).join('');
+  return `
+    <div class="insight-box"><h3>Comment lire ce classement</h3><p>Une pub qui dure = une pub qui convertit. Ce sont vos références prioritaires à analyser et à s'inspirer.</p></div>
+    <div class="section-head"><h2>Top pubs — classées par durée d'activité</h2></div>
+    <div class="top-list">${html}</div>`;
+}
+
+// ── TENDANCES ────────────────────────────────────────────────────────
+function renderTendances(D) {
+  const html = (D.trends||[]).map((t,i) => `
+    <div class="trend-card">
+      <div class="trend-icon">${t.icon||'📌'}</div>
+      <div style="flex:1">
+        <div class="trend-title"><span style="color:var(--c-accent);font-size:18px;font-weight:800;margin-right:4px">${i+1}.</span>${t.title}</div>
+        <div class="trend-desc">${t.desc}</div>
+        <div class="trend-evidence">📎 ${t.evidence||''}</div>
+      </div>
+    </div>`).join('');
+  const reco = D.recommendation;
+  const recoHtml = reco ? `
+    <div class="reco-box">
+      <div class="reco-title">💡 Action recommandée pour ATM Gaming (priorité ${reco.priority||'Haute'})</div>
+      <div class="reco-content"><strong>${reco.product}</strong> · Format : <strong>${reco.format}</strong><br>
+      Hook suggéré : <em>"${reco.hook}"</em><br>Inspiré de : ${reco.inspiration}</div>
+    </div>` : '';
+  return `
+    <div class="section-head"><h2>Tendances de la semaine</h2><span class="section-count">${(D.trends||[]).length} tendances</span></div>
+    <div class="trends-list">${html}${recoHtml}</div>`;
+}
+
+// ── TESTS CRÉATIFS ────────────────────────────────────────────────────
+function renderTests(D) {
+  const tests = D.creativeTests || [];
+  const html = tests.map(t => `
+    <div class="trend-card" style="border-left:3px solid var(--c-accent)">
+      <div class="trend-icon" style="color:var(--c-accent)">🧪</div>
+      <div style="flex:1">
+        <div class="trend-title">${t.title} <span class="ab-badge">A/B · ${t.count} créas</span></div>
+        <div class="trend-desc" style="margin-top:5px">${t.hook}</div>
+        <div style="margin-top:6px;font-size:11px;color:var(--muted)">Marque : ${t.brand}</div>
+      </div>
+    </div>`).join('');
+  return `
+    <div class="insight-box"><h3>Pourquoi surveiller les A/B tests concurrents ?</h3><p>Quand un concurrent lance 3–7 variantes en simultané, il teste ce qui convertit. Les créas encore actives la semaine suivante = gagnantes. Vous apprenez sans dépenser.</p></div>
+    <div class="section-head"><h2>Tests créatifs détectés</h2><span class="section-count">${tests.length} tests</span></div>
+    <div class="trends-list">${html}</div>`;
+}
+
+// ── ATM PERFS ──────────────────────────────────────────────────────────
+function renderATM() {
+  const atm = ANALYSIS.atm || {};
+  const mc = document.getElementById('mainContent');
+  mc.style.setProperty('--c-accent', '#f59e0b');
+  const brandsHtml = (atm.brands||[]).map(b => `
+    <div class="brand-card">
+      <div style="flex:1">
+        <div class="brand-name">${b.name}</div>
+        <div class="brand-meta">${b.market||''}</div>
+        <div class="brand-meta">${b.adsCount||0} pubs · ${b.liveCount||0} live · ${b.formats||''}</div>
+        <div class="brand-meta" style="margin-top:2px">${b.topAngle||''}</div>
+        <div class="brand-tags">${(b.tags||[]).map(t=>`<span class="tag ${t}">${t==='live'?'● Live':'✨ Nouveau'}</span>`).join('')}</div>
+      </div>
+    </div>`).join('');
+  const topHtml = (atm.topAds||[]).map(ad => adCard(ad, '#f59e0b')).join('');
+  const insightsHtml = (atm.insights||[]).map(ins => `
+    <div class="trend-card">
+      <div class="trend-icon">${ins.icon||'💡'}</div>
+      <div style="flex:1">
+        <div class="trend-title">${ins.title}</div>
+        <div class="trend-desc">${ins.desc}</div>
+        <div class="trend-evidence">📎 ${ins.evidence||''}</div>
+      </div>
+    </div>`).join('');
+
+  const hasMetaData = atm.spend != null && atm.spend > 0;
+  const bannerHtml = hasMetaData
+    ? `<div class="demo-banner" style="border-left-color:#10b981;background:rgba(16,185,129,.08)"><span class="demo-badge" style="background:#10b981">META ADS LIVE</span><div class="demo-text">Données Meta Ads réelles — semaine du ${ANALYSIS.weekLabel}.</div></div>`
+    : `<div class="demo-banner"><span class="demo-badge">FOREPLAY DATA</span><div class="demo-text">Données Foreplay Spyder. Ajoutez META_ACCESS_TOKEN et META_AD_ACCOUNT_ID comme secrets GitHub pour le CPA/ROAS réel.</div></div>`;
+
+  const campaignsHtml = (atm.topCampaigns||[]).length > 0 ? `
+    <div class="section-head" style="margin-top:20px"><h2>🎯 Top campagnes Meta cette semaine</h2></div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${(atm.topCampaigns||[]).map(c => `
+        <div style="background:#1a1f2e;border:1px solid #2d3748;border-radius:10px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <div style="font-weight:600;color:#e2e8f0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.name}</div>
+          <div style="display:flex;gap:16px;flex-shrink:0;font-size:13px">
+            <span style="color:#f59e0b;font-weight:700">${c.spend?.toFixed(0)}€</span>
+            ${c.roas ? `<span style="color:#10b981">ROAS ${c.roas?.toFixed(1)}x</span>` : ''}
+            ${c.cpa ? `<span style="color:#60a5fa">CPA ${c.cpa?.toFixed(0)}€</span>` : ''}
+            ${c.purchases ? `<span style="color:#a78bfa">${c.purchases} achats</span>` : ''}
+          </div>
+          <span style="font-size:11px;padding:2px 8px;border-radius:4px;background:${c.status==='ACTIVE'?'rgba(16,185,129,.2)':'rgba(107,114,128,.2)'};color:${c.status==='ACTIVE'?'#10b981':'#9ca3af'}">${c.status==='ACTIVE'?'Live':'Pausée'}</span>
+        </div>`).join('')}
+    </div>` : '';
+
+  mc.innerHTML = `
+    ${bannerHtml}
+    <div class="section-head"><h2>📊 Mes Performances ATM Gaming — ${ANALYSIS.weekLabel}</h2></div>
+    <div class="atm-kpis">
+      <div class="atm-kpi"><div class="atm-kpi-val">${atm.totalAds||0}</div><div class="atm-kpi-label">Pubs actives total</div><div class="atm-kpi-note">${(atm.brands||[]).map(b=>b.name.split(' ')[0]+' '+b.adsCount).join(' · ')}</div></div>
+      <div class="atm-kpi"><div class="atm-kpi-val">${atm.liveAds||0}</div><div class="atm-kpi-label">Pubs live en ce moment</div><div class="atm-kpi-note">${Math.round(((atm.liveAds||0)/(atm.totalAds||1))*100)}% du parc actif</div></div>
+      ${hasMetaData ? `
+        <div class="atm-kpi" style="border-top-color:#f59e0b"><div class="atm-kpi-val" style="color:#f59e0b">${atm.spend?.toFixed(0)}€</div><div class="atm-kpi-label">Budget dépensé</div><div class="atm-kpi-note">7 derniers jours</div></div>
+        <div class="atm-kpi" style="border-top-color:#10b981"><div class="atm-kpi-val" style="color:#10b981">${atm.roas?.toFixed(1) || '—'}x</div><div class="atm-kpi-label">ROAS</div><div class="atm-kpi-note">Retour sur dépenses</div></div>
+        <div class="atm-kpi" style="border-top-color:#60a5fa"><div class="atm-kpi-val" style="color:#60a5fa">${atm.cpa?.toFixed(0) || '—'}€</div><div class="atm-kpi-label">CPA moyen</div><div class="atm-kpi-note">${atm.purchases||0} achats</div></div>
+        <div class="atm-kpi" style="border-top-color:#a78bfa"><div class="atm-kpi-val" style="color:#a78bfa">${atm.ctr?.toFixed(1)||'—'}%</div><div class="atm-kpi-label">CTR moyen</div><div class="atm-kpi-note">${((atm.impressions||0)/1000).toFixed(0)}k impressions</div></div>
+      ` : `
+        <div class="atm-kpi"><div class="atm-kpi-val">${(atm.brands||[]).length}</div><div class="atm-kpi-label">Marques en campagne</div><div class="atm-kpi-note">suivi hebdomadaire</div></div>
+        <div class="atm-kpi" style="border-top-color:#6b7280"><div class="atm-kpi-val" style="color:#6b7280">—</div><div class="atm-kpi-label">CPA / ROAS</div><div class="atm-kpi-note">Ajouter META_ACCESS_TOKEN</div></div>
+      `}
+    </div>
+    <div class="section-head"><h2>Mes marques actives</h2></div>
+    <div class="brands-grid">${brandsHtml}</div>
+    ${campaignsHtml}
+    <div class="section-head" style="margin-top:20px"><h2>Meilleures pubs ATM Gaming</h2></div>
+    <div class="ads-grid">${topHtml}</div>
+    <div class="section-head" style="margin-top:20px"><h2>Insights stratégiques</h2></div>
+    <div class="trends-list">${insightsHtml}</div>`;
+}
+
+// ── AD CARD ────────────────────────────────────────────────────────────
+function adCard(ad, forceAccent) {
+  const acc = forceAccent || getAccent();
+  const url = ad.url || ('https://app.foreplay.co/discovery?ad='+ad.id);
+  const media = ad.img
+    ? (ad.format==='VIDEO'
+       ? `<div class="ad-thumb"><img src="${ad.img}" onerror="this.parentNode.innerHTML='<span style=\"font-size:28px\">🎬</span>'"><div class="vplay"><div class="vplay-icon">▶</div></div></div>`
+       : `<div class="ad-thumb"><img src="${ad.img}" onerror="this.parentNode.innerHTML='<span style=\"font-size:28px\">🖼️</span>'"></div>`)
+    : `<div class="ad-thumb" style="font-size:28px">${ad.format==='VIDEO'?'🎬':'🖼️'}</div>`;
+  return `
+    <div class="ad-card" onclick="window.open('${url}','_blank')" style="--c-accent:${acc}">
+      ${media}
+      <div class="ad-body">
+        <div class="ad-brand">${ad.brand||''}</div>
+        <div class="ad-desc">${(ad.hook||'').replace(/\n/g,' ')}</div>
+        <div class="ad-footer">
+          <span class="ad-fmt">${ad.format||''}</span>
+          <span class="ad-days">⏱ ${ad.days||0}j</span>
+          ${ad.live?'<div class="ad-live"></div>':''}
+        </div>
+        <a class="ad-link" href="${url}" target="_blank" onclick="event.stopPropagation()">Voir sur Foreplay →</a>
+      </div>
+    </div>`;
+}
+
+// ── INIT ────────────────────────────────────────────────────────────────
+document.querySelectorAll('.ctab').forEach(t => {
+  t.addEventListener('click', () => {
+    t.style.setProperty('--c-accent', C_META[t.dataset.country]?.accent || '#3b82f6');
+  });
+});
+document.getElementById('mainContent').style.setProperty('--c-accent', '#8b5cf6');
+render();
+</script>
+</body>
+</html>
